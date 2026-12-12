@@ -28,7 +28,7 @@
 	}
 	const DURATION = 60;
 
-	let resultKind = $state<ResultKind | null>('smashed');
+	let resultKind = $state<ResultKind | null>(null);
 	let maxTyped = $state(0);
 	let mistaken = $state<boolean[]>([]);
 	let passage = $state(pickPassage());
@@ -165,6 +165,8 @@
 		}, 250);
 		return () => clearInterval(id);
 	});
+
+    //TODO: Build difficulty and timer settings
 </script>
 
 <header class="flex items-center justify-between">
@@ -180,8 +182,8 @@
 	{/if}
 </header>
 <main class="flex min-h-0 flex-1 flex-col">
-	{#if true}
-		<div class={["relative flex flex-1 flex-col items-center gap-3 pt-2 text-center bg-no-repeat", resultKind === 'smashed' ? 'bg-[url(../lib/assets/images/pattern-confetti.svg)]' : '']}>
+	{#if finished && results}
+		<div class={["relative flex flex-1 flex-col items-center gap-3 pt-2 text-center bg-no-repeat bg-size-[175%_auto] bg-bottom", resultKind === 'smashed' ? 'bg-[url(../lib/assets/images/pattern-confetti.svg)]' : '']}>
 			{#if resultKind === 'smashed'}
 				<NewPB aria-hidden="true" />
 			{:else}
@@ -213,34 +215,34 @@
 					class="flex flex-col gap-1.5 rounded-lg px-3 py-2 text-start ring-1 ring-neutral-700 ring-inset"
 				>
 					<span class="preset-3 text-neutral-400">WPM:</span>
-					<!-- <span class="preset-2 text-neutral-0">{results.wpm}</span> -->
+					<span class="preset-2 text-neutral-0">{results.wpm}</span>
 				</div>
 				<div
 					class="flex flex-col gap-1.5 rounded-lg px-3 py-2 text-start ring-1 ring-neutral-700 ring-inset"
 				>
 					<span class="preset-3 text-neutral-400">Accuracy:</span>
-					<!-- <span class={['preset-2', results.accuracy < 100 ? 'text-red-500' : 'text-neutral-0']}>
+					<span class={['preset-2', results.accuracy < 100 ? 'text-red-500' : 'text-neutral-0']}>
 						{results.accuracy}%
-					</span> -->
+					</span>
 				</div>
 				<div
 					class="flex flex-col gap-1.5 rounded-lg px-3 py-2 text-start ring-1 ring-neutral-700 ring-inset"
 				>
 					<span class="preset-3 text-neutral-400">Characters:</span>
-					<!-- <span class="sr-only">{results.correct} correct, {results.incorrect} incorrect</span> -->
+					<span class="sr-only">{results.correct} correct, {results.incorrect} incorrect</span>
 					<span aria-hidden="true" class="preset-2 text-neutral-500">
-						<!-- <span class="text-green-500">
+						<span class="text-green-500">
 							{results.correct}
-						</span> -->
+						</span>
 						/
-						<!-- <span class="text-red-500">
+						<span class="text-red-500">
 							{results.incorrect}
-						</span> -->
+						</span>
 					</span>
 				</div>
 			</div>
 			<Button intent="secondary" class="flex items-center gap-1.25" onclick={restart}>
-				Beat This Score <Restart aria-hidden="true" />
+				{resultKind === 'complete' ? 'Go Again' : 'Beat This Score'} <Restart aria-hidden="true" />
 			</Button>
 			<!-- <span>{results.wpm} WPM</span>
 			<span>{results.accuracy}% accuracy</span>
@@ -300,7 +302,7 @@
 				{/if}
 				<div
 					class={[
-						'preset-1-regular-mobile whitespace-pre-wrap text-neutral-400',
+						'preset-1-regular-mobile whitespace-pre-wrap text-neutral-400 cursor-text',
 						startedAt ? '' : 'blur-md'
 					]}
 				>

@@ -3,6 +3,8 @@
 	import data from '../lib/data/data.json';
 	import LogoSmall from '../lib/assets/images/logo-small.svg?component';
 	import PersonalBest from '../lib/assets/images/icon-personal-best.svg?component';
+	import DownArrow from '../lib/assets/images/icon-down-arrow.svg?component';
+	import SelectButton from '#lib/components/SelectButton.svelte';
 
 	type Results = {
 		wpm: number;
@@ -169,6 +171,22 @@
 		</div>
 		<button type="button" onclick={restart}>Restart</button>
 	{:else}
+		<div class="flex justify-between gap-1.25">
+			<SelectButton
+				dropdown
+				expanded={false}
+				class="flex w-full items-center justify-center gap-1.25"
+			>
+				Easy <DownArrow aria-hidden="true" />
+			</SelectButton>
+			<SelectButton
+				dropdown
+				expanded={false}
+				class="flex w-full items-center justify-center gap-1.25"
+			>
+				Timed (60s)<DownArrow aria-hidden="true" />
+			</SelectButton>
+		</div>
 		<p class="sr-only">{passage}</p>
 		<div>
 			<span>{Math.round(wpm)} WPM</span>

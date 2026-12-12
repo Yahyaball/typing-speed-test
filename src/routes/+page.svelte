@@ -5,6 +5,7 @@
 	import PersonalBest from '../lib/assets/images/icon-personal-best.svg?component';
 	import DownArrow from '../lib/assets/images/icon-down-arrow.svg?component';
 	import SelectButton from '#lib/components/SelectButton.svelte';
+	import Button from '#lib/components/Button.svelte';
 
 	type Results = {
 		wpm: number;
@@ -171,68 +172,93 @@
 		</div>
 		<button type="button" onclick={restart}>Restart</button>
 	{:else}
-		<div class="flex justify-between gap-1.25">
-			<SelectButton
-				dropdown
-				expanded={false}
-				class="flex w-full items-center justify-center gap-1.25"
-			>
-				Easy <DownArrow aria-hidden="true" />
-			</SelectButton>
-			<SelectButton
-				dropdown
-				expanded={false}
-				class="flex w-full items-center justify-center gap-1.25"
-			>
-				Timed (60s)<DownArrow aria-hidden="true" />
-			</SelectButton>
-		</div>
-		<p class="sr-only">{passage}</p>
-		<div>
-			<span>{Math.round(wpm)} WPM</span>
-			<span>{Math.round(accuracy)}% accuracy</span>
-			<span>{timeLeft}</span>
-		</div>
-		<label class="border focus-within:border-red-500" onfocus={pinCaretToEnd}>
-			{#if startedAt === null && !finished}
-				<button type="button" onclick={start}>Start</button>
-			{/if}
-			<div class="whitespace-pre-wrap text-neutral-400">
-				{#each displayChars as item, i (i)}
-					<span
-						aria-hidden="true"
-						class:correct={item.status === 'correct'}
-						class:incorrect={item.status === 'incorrect'}
-						class:cursor={i === typedChars.length}
-					>
-						{item.char}
+		<div class="flex flex-col gap-4">
+			<div class="flex flex-col gap-2.5 pb-2 shadow-[inset_0_-1px_0_0_var(--color-neutral-700)]">
+				<div class="flex gap-2.5">
+					<span class="flex flex-1 flex-col items-center gap-1 preset-3-mobile text-neutral-400">
+						WPM: <span class="preset-2 text-neutral-0">{Math.round(wpm)}</span>
 					</span>
-				{/each}
-				<textarea
-					class="sr-only"
-					bind:this={inputEl}
-					rows="2"
-					autocomplete="off"
-					autocapitalize="off"
-					autocorrect="off"
-					spellcheck="false"
-					value={typed}
-					oninput={handleInput}
-					maxlength={targetChars.length}
-					onkeydown={handleKeydown}
-					onclick={pinCaretToEnd}
-					onselect={pinCaretToEnd}
-					onkeyup={pinCaretToEnd}
-					onpaste={(e) => e.preventDefault()}
-					oncopy={(e) => e.preventDefault()}
-					oncut={(e) => e.preventDefault()}
-					oncontextmenu={(e) => e.preventDefault()}
-					ondrop={(e) => e.preventDefault()}
-					ondragover={(e) => e.preventDefault()}
-					ondragstart={(e) => e.preventDefault()}
-					readonly={finished}></textarea>
+					<div class="w-px bg-neutral-700"></div>
+					<span class="flex flex-1 flex-col items-center gap-1 preset-3-mobile text-neutral-400">
+						Accuracy: <span
+							class={['preset-2', accuracy < 100 ? 'text-red-500' : 'text-neutral-0']}
+						>
+							{Math.round(accuracy)}%
+						</span>
+					</span>
+					<div class="w-px bg-neutral-700"></div>
+					<span class="flex flex-1 flex-col items-center gap-1 preset-3-mobile text-neutral-400">
+						Time: <span class={['preset-2', startedAt ? 'text-yellow-400' : 'text-neutral-0']}>
+							0:{timeLeft}
+						</span>
+					</span>
+				</div>
+				<div class="flex justify-between gap-1.25">
+					<SelectButton
+						dropdown
+						expanded={false}
+						class="flex w-full items-center justify-center gap-1.25"
+					>
+						Easy <DownArrow aria-hidden="true" />
+					</SelectButton>
+					<SelectButton
+						dropdown
+						expanded={false}
+						class="flex w-full items-center justify-center gap-1.25"
+					>
+						Timed (60s)<DownArrow aria-hidden="true" />
+					</SelectButton>
+				</div>
 			</div>
-		</label>
+			<p class="sr-only">{passage}</p>
+			<label onfocus={pinCaretToEnd} class="relative">
+				{#if startedAt === null && !finished}
+					<div class="absolute z-10 h-full w-full">
+						<Button onclick={start} intent="primary">Primary Button</Button>
+					</div>
+				{/if}
+				<div
+					class={[
+						'preset-1-regular-mobile whitespace-pre-wrap text-neutral-400',
+						startedAt ? '' : 'blur-md'
+					]}
+				>
+					{#each displayChars as item, i (i)}
+						<span
+							aria-hidden="true"
+							class:correct={item.status === 'correct'}
+							class:incorrect={item.status === 'incorrect'}
+							class:cursor={i === typedChars.length}
+						>
+							{item.char}
+						</span>
+					{/each}
+					<textarea
+						class="sr-only"
+						bind:this={inputEl}
+						rows="2"
+						autocomplete="off"
+						autocapitalize="off"
+						autocorrect="off"
+						spellcheck="false"
+						value={typed}
+						oninput={handleInput}
+						maxlength={targetChars.length}
+						onkeydown={handleKeydown}
+						onclick={pinCaretToEnd}
+						onselect={pinCaretToEnd}
+						onkeyup={pinCaretToEnd}
+						onpaste={(e) => e.preventDefault()}
+						oncopy={(e) => e.preventDefault()}
+						oncut={(e) => e.preventDefault()}
+						oncontextmenu={(e) => e.preventDefault()}
+						ondrop={(e) => e.preventDefault()}
+						ondragover={(e) => e.preventDefault()}
+						ondragstart={(e) => e.preventDefault()}
+						readonly={finished}></textarea>
+				</div>
+			</label>
+		</div>
 	{/if}
 </main>
 

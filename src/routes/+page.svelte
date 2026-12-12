@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import data from '../lib/data/data.json';
+	import LogoSmall from '../lib/assets/images/logo-small.svg?component';
+	import PersonalBest from '../lib/assets/images/icon-personal-best.svg?component';
 
 	type Results = {
 		wpm: number;
@@ -23,6 +25,7 @@
 	let elapsed = $state(0);
 	let finished = $state(false);
 	let results = $state<Results | null>(null);
+	let bestScore = $state<number | null>(null);
 
 	const targetChars = $derived(Array.from(passage));
 	const typedChars = $derived(Array.from(typed));
@@ -70,6 +73,9 @@
 			incorrect,
 			time: elapsed
 		};
+		if (bestScore === null || results.wpm > bestScore) {
+			bestScore = results.wpm;
+		}
 		finished = true;
 	}
 
@@ -140,63 +146,77 @@
 	});
 </script>
 
-{#if finished && results}
-	<div>
-		<span>{results.wpm} WPM</span>
-		<span>{results.accuracy}% accuracy</span>
-		<span>{results.correct} correct</span>
-		<span>{results.incorrect} incorrect</span>
-		<span>{results.time}s</span>
-	</div>
-	<button type="button" onclick={restart}>Restart</button>
-{:else}
-	<p class="sr-only">{passage}</p>
-	<div>
-		<span>{Math.round(wpm)} WPM</span>
-		<span>{Math.round(accuracy)}% accuracy</span>
-		<span>{timeLeft}</span>
-	</div>
-	<label class="border focus-within:border-red-500" onfocus={pinCaretToEnd}>
-		{#if startedAt === null && !finished}
-			<button type="button" onclick={start}>Start</button>
-		{/if}
-		<div class="whitespace-pre-wrap text-neutral-400">
-			{#each displayChars as item, i (i)}
-				<span
-					aria-hidden="true"
-					class:correct={item.status === 'correct'}
-					class:incorrect={item.status === 'incorrect'}
-					class:cursor={i === typedChars.length}
-				>
-					{item.char}
-				</span>
-			{/each}
-			<textarea
-				class="sr-only"
-				bind:this={inputEl}
-				rows="2"
-				autocomplete="off"
-				autocapitalize="off"
-				autocorrect="off"
-				spellcheck="false"
-				value={typed}
-				oninput={handleInput}
-				maxlength={targetChars.length}
-				onkeydown={handleKeydown}
-				onclick={pinCaretToEnd}
-				onselect={pinCaretToEnd}
-				onkeyup={pinCaretToEnd}
-				onpaste={(e) => e.preventDefault()}
-				oncopy={(e) => e.preventDefault()}
-				oncut={(e) => e.preventDefault()}
-				oncontextmenu={(e) => e.preventDefault()}
-				ondrop={(e) => e.preventDefault()}
-				ondragover={(e) => e.preventDefault()}
-				ondragstart={(e) => e.preventDefault()}
-				readonly={finished}></textarea>
+<header class="flex items-center justify-between">
+	<h1 class="sr-only">Typing Speed Test, Type as fast as you can in 60 seconds</h1>
+	<LogoSmall aria-hidden="true" />
+	{#if bestScore}
+		<div class="flex items-center gap-1.25">
+			<PersonalBest aria-hidden="true" />
+			<p class="preset-3-mobile text-neutral-400">
+				Best: <em class="text-neutral-0 not-italic">{bestScore} WPM</em>
+			</p>
 		</div>
-	</label>
-{/if}
+	{/if}
+</header>
+<main>
+	{#if finished && results}
+		<div>
+			<span>{results.wpm} WPM</span>
+			<span>{results.accuracy}% accuracy</span>
+			<span>{results.correct} correct</span>
+			<span>{results.incorrect} incorrect</span>
+			<span>{results.time}s</span>
+		</div>
+		<button type="button" onclick={restart}>Restart</button>
+	{:else}
+		<p class="sr-only">{passage}</p>
+		<div>
+			<span>{Math.round(wpm)} WPM</span>
+			<span>{Math.round(accuracy)}% accuracy</span>
+			<span>{timeLeft}</span>
+		</div>
+		<label class="border focus-within:border-red-500" onfocus={pinCaretToEnd}>
+			{#if startedAt === null && !finished}
+				<button type="button" onclick={start}>Start</button>
+			{/if}
+			<div class="whitespace-pre-wrap text-neutral-400">
+				{#each displayChars as item, i (i)}
+					<span
+						aria-hidden="true"
+						class:correct={item.status === 'correct'}
+						class:incorrect={item.status === 'incorrect'}
+						class:cursor={i === typedChars.length}
+					>
+						{item.char}
+					</span>
+				{/each}
+				<textarea
+					class="sr-only"
+					bind:this={inputEl}
+					rows="2"
+					autocomplete="off"
+					autocapitalize="off"
+					autocorrect="off"
+					spellcheck="false"
+					value={typed}
+					oninput={handleInput}
+					maxlength={targetChars.length}
+					onkeydown={handleKeydown}
+					onclick={pinCaretToEnd}
+					onselect={pinCaretToEnd}
+					onkeyup={pinCaretToEnd}
+					onpaste={(e) => e.preventDefault()}
+					oncopy={(e) => e.preventDefault()}
+					oncut={(e) => e.preventDefault()}
+					oncontextmenu={(e) => e.preventDefault()}
+					ondrop={(e) => e.preventDefault()}
+					ondragover={(e) => e.preventDefault()}
+					ondragstart={(e) => e.preventDefault()}
+					readonly={finished}></textarea>
+			</div>
+		</label>
+	{/if}
+</main>
 
 <style>
 	@reference "./layout.css";

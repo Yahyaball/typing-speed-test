@@ -1,1 +1,68 @@
 @import 'tailwindcss';
+
+@font-face {
+	font-family: Sora;
+	src: url('../lib/assets/fonts/Sora-VariableFont_wght.woff2');
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
+
+@theme {
+	--color-neutral-900: #121212;
+	--color-neutral-800: #262626;
+	--color-neutral-500: #717178;
+	--color-neutral-400: #949497;
+	--color-neutral-0: #ffffff;
+	--color-blue-600: #177dff;
+	--color-blue-400: #4ca6ff;
+	--color-red-500: #d64d5b;
+	--color-green-500: #4dd67b;
+	--color-yellow-400: #f4dc73;
+	--font-sora: 'Sora', sans-serif;
+	--spacing: 0.5rem;
+}
+
+@utility preset-1 {
+	@apply font-sora text-[2.5rem]/[136%] font-bold tracking-[0.025rem];
+}
+
+@utility preset-1-mobile {
+	@apply font-sora text-2xl/[120%] font-bold tracking-[0.02rem];
+}
+
+@utility preset-1-regular {
+	@apply font-sora text-[2.5rem]/[136%] tracking-[0.025rem];
+}
+
+@utility preset-1-regular-mobile {
+	@apply font-sora text-[2rem]/[136%] tracking-[0.025rem];
+}
+
+@utility preset-2 {
+	@apply font-sora text-2xl/[100%] font-bold;
+}
+
+@utility preset-3 {
+	@apply font-sora text-[1.25rem]/[120%] tracking-[-0.0375rem];
+}
+
+@utility preset-3-mobile {
+	@apply font-sora leading-[120%] tracking-[-0.03rem];
+}
+
+@utility preset-3-semibold {
+	@apply font-sora text-[1.25rem]/[120%] font-semibold tracking-[-0.01875rem];
+}
+
+@utility preset-4 {
+	@apply font-sora text-lg/[120%] tracking-[-0.0375rem];
+}
+
+@utility preset-5 {
+	@apply font-sora leading-[120%] tracking-[-0.03rem];
+}
+
+@utility preset-6 {
+	@apply font-sora text-xs/[120%];
+}

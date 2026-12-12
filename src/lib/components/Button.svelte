@@ -5,7 +5,7 @@
 	interface Props {
 		class?: ClassValue;
 		children?: Snippet;
-		intent: 'primary' | 'secondary';
+		intent?: 'primary' | 'secondary';
 		onclick?: () => void;
 	}
 

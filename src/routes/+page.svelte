@@ -3,6 +3,12 @@
 	import data from '../lib/data/data.json';
 	import LogoSmall from '../lib/assets/images/logo-small.svg?component';
 	import PersonalBest from '../lib/assets/images/icon-personal-best.svg?component';
+	import Restart from '../lib/assets/images/icon-restart.svg?component';
+	import Completed from '../lib/assets/images/icon-completed.svg?component';
+	import NewPB from '../lib/assets/images/icon-new-pb.svg?component';
+	import PatternStarOne from '../lib/assets/images/pattern-star-1.svg?component';
+	import PatternStarTwo from '../lib/assets/images/pattern-star-2.svg?component';
+	import PatternConfetti from '../lib/assets/images/pattern-confetti.svg?component';
 	import DownArrow from '../lib/assets/images/icon-down-arrow.svg?component';
 	import SelectButton from '#lib/components/SelectButton.svelte';
 	import Button from '#lib/components/Button.svelte';
@@ -15,10 +21,14 @@
 		time: number;
 	};
 
+	type ResultKind = 'baseline' | 'smashed' | 'complete';
+
 	function pickPassage(): string {
 		return data.easy.length > 0 ? data.easy[Math.floor(Math.random() * data.easy.length)].text : '';
 	}
 	const DURATION = 60;
+
+	let resultKind = $state<ResultKind | null>('smashed');
 	let maxTyped = $state(0);
 	let mistaken = $state<boolean[]>([]);
 	let passage = $state(pickPassage());
@@ -76,8 +86,15 @@
 			incorrect,
 			time: elapsed
 		};
-		if (bestScore === null || results.wpm > bestScore) {
+		const previousBest = bestScore;
+		if (previousBest === null) {
+			resultKind = 'baseline';
 			bestScore = results.wpm;
+		} else if (results.wpm > previousBest) {
+			resultKind = 'smashed';
+			bestScore = results.wpm;
+		} else {
+			resultKind = 'complete';
 		}
 		finished = true;
 	}
@@ -118,6 +135,7 @@
 		elapsed = 0;
 		finished = false;
 		results = null;
+		resultKind = null;
 		await tick();
 		inputEl?.focus();
 		pinCaretToEnd();
@@ -161,18 +179,78 @@
 		</div>
 	{/if}
 </header>
-<main>
-	{#if finished && results}
-		<div>
-			<span>{results.wpm} WPM</span>
+<main class="flex min-h-0 flex-1 flex-col">
+	{#if true}
+		<div class={["relative flex flex-1 flex-col items-center gap-3 pt-2 text-center bg-no-repeat", resultKind === 'smashed' ? 'bg-[url(../lib/assets/images/pattern-confetti.svg)]' : '']}>
+			{#if resultKind === 'smashed'}
+				<NewPB aria-hidden="true" />
+			{:else}
+				<PatternStarOne aria-hidden="true" class="absolute right-[13px] bottom-5 -z-10" />
+				<PatternStarTwo aria-hidden="true" class="absolute top-[44.5px] left-0.25 -z-10" />
+				<Completed
+					aria-hidden="true"
+					class="rounded-full shadow-[0_0_0_7.5px_rgba(77,214,123,0.20),0_0_0_15px_rgba(77,214,123,0.10)]"
+				/>
+			{/if}
+			<div class="flex flex-col gap-1.25 pt-2">
+				<h2 class="preset-1-mobile">
+					{resultKind === 'baseline'
+						? 'Baseline Established!'
+						: resultKind === 'smashed'
+							? 'High Score Smashed!'
+							: 'Test Complete!'}
+				</h2>
+				<p class="preset-5 text-neutral-400">
+					{resultKind === 'baseline'
+						? "You've set the bar. Now the real challenge begins—time to beat it."
+						: resultKind === 'smashed'
+							? "You're getting faster. That was incredible typing."
+							: 'Solid run. Keep pushing to beat your high score.'}
+				</p>
+			</div>
+			<div class="flex w-full flex-col gap-2 pb-2">
+				<div
+					class="flex flex-col gap-1.5 rounded-lg px-3 py-2 text-start ring-1 ring-neutral-700 ring-inset"
+				>
+					<span class="preset-3 text-neutral-400">WPM:</span>
+					<!-- <span class="preset-2 text-neutral-0">{results.wpm}</span> -->
+				</div>
+				<div
+					class="flex flex-col gap-1.5 rounded-lg px-3 py-2 text-start ring-1 ring-neutral-700 ring-inset"
+				>
+					<span class="preset-3 text-neutral-400">Accuracy:</span>
+					<!-- <span class={['preset-2', results.accuracy < 100 ? 'text-red-500' : 'text-neutral-0']}>
+						{results.accuracy}%
+					</span> -->
+				</div>
+				<div
+					class="flex flex-col gap-1.5 rounded-lg px-3 py-2 text-start ring-1 ring-neutral-700 ring-inset"
+				>
+					<span class="preset-3 text-neutral-400">Characters:</span>
+					<!-- <span class="sr-only">{results.correct} correct, {results.incorrect} incorrect</span> -->
+					<span aria-hidden="true" class="preset-2 text-neutral-500">
+						<!-- <span class="text-green-500">
+							{results.correct}
+						</span> -->
+						/
+						<!-- <span class="text-red-500">
+							{results.incorrect}
+						</span> -->
+					</span>
+				</div>
+			</div>
+			<Button intent="secondary" class="flex items-center gap-1.25" onclick={restart}>
+				Beat This Score <Restart aria-hidden="true" />
+			</Button>
+			<!-- <span>{results.wpm} WPM</span>
 			<span>{results.accuracy}% accuracy</span>
 			<span>{results.correct} correct</span>
 			<span>{results.incorrect} incorrect</span>
-			<span>{results.time}s</span>
+			<span>{results.time}s</span> -->
+			<!-- <button type="button" onclick={restart}>Restart</button> -->
 		</div>
-		<button type="button" onclick={restart}>Restart</button>
 	{:else}
-		<div class="flex flex-col gap-4">
+		<div class="flex flex-1 flex-col gap-4">
 			<div class="flex flex-col gap-2.5 pb-2 shadow-[inset_0_-1px_0_0_var(--color-neutral-700)]">
 				<div class="flex gap-2.5">
 					<span class="flex flex-1 flex-col items-center gap-1 preset-3-mobile text-neutral-400">
@@ -211,10 +289,13 @@
 				</div>
 			</div>
 			<p class="sr-only">{passage}</p>
-			<label onfocus={pinCaretToEnd} class="relative">
+			<label onfocus={pinCaretToEnd} class="relative flex-1">
 				{#if startedAt === null && !finished}
-					<div class="absolute z-10 h-full w-full">
-						<Button onclick={start} intent="primary">Primary Button</Button>
+					<div
+						class="absolute z-10 flex h-full w-full flex-col items-center justify-center gap-2.5"
+					>
+						<Button onclick={start} intent="primary">Start Typing Test</Button>
+						<span class="preset-3-semibold">Or click the text and start typing</span>
 					</div>
 				{/if}
 				<div
@@ -228,7 +309,7 @@
 							aria-hidden="true"
 							class:correct={item.status === 'correct'}
 							class:incorrect={item.status === 'incorrect'}
-							class:cursor={i === typedChars.length}
+							class:cursor={startedAt && i === typedChars.length}
 						>
 							{item.char}
 						</span>
@@ -265,7 +346,7 @@
 <style>
 	@reference "./layout.css";
 	:global(body) {
-		@apply flex flex-col gap-4 bg-neutral-900 px-2 pt-2 pb-4 text-neutral-0;
+		@apply flex min-h-dvh flex-col gap-4 bg-neutral-900 px-2 pt-2 pb-4 text-neutral-0;
 	}
 
 	.correct {

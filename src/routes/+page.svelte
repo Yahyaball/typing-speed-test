@@ -79,8 +79,9 @@
 	let finished = $state(false);
 	let results = $state<Results | null>(null);
 	let bestScore = $state<number | null>(null);
-	let scrollEl: HTMLLabelElement | undefined = $state();
+	let scrollEl: HTMLElement | undefined = $state();
 	let startEl: HTMLButtonElement | undefined = $state();
+	let announcement = $state<string>('');
 
 	const difficultyOptions: Option<Difficulty>[] = [
 		{ value: 'easy', label: 'Easy' },
@@ -159,6 +160,14 @@
 			resultKind = 'complete';
 		}
 		finished = true;
+
+		if (resultKind === 'baseline') {
+			announcement = `Test complete. Baseline established: ${results.wpm} words per minute, ${results.accuracy} percent accuracy.`;
+		} else if (resultKind === 'smashed') {
+			announcement = `High score smashed: ${results.wpm} words per minute, ${results.accuracy} percent accuracy. New personal best.`;
+		} else {
+			announcement = `Test complete: ${results.wpm} words per minute, ${results.accuracy} percent accuracy.`;
+		}
 	}
 
 	function handleInput(e: Event & { currentTarget: HTMLTextAreaElement }) {
@@ -293,6 +302,7 @@
 		</div>
 	{/if}
 </header>
+<p class="sr-only" aria-live="polite">{announcement}</p>
 <main class="flex min-h-0 flex-1 flex-col overflow-x-auto">
 	{#if finished && results}
 		<div
@@ -395,7 +405,7 @@
 				</div>
 				{#if isTablet.current}
 					<div class="flex gap-2">
-						<div class="flex items-center gap-0.75">
+						<div role="radiogroup" aria-label="Difficulty" class="flex items-center gap-0.75">
 							<span class="pr-1 preset-5 text-neutral-400">Difficulty:</span>
 							{#each difficultyOptions as options (options.value)}
 								<SelectButton
@@ -407,7 +417,7 @@
 							{/each}
 						</div>
 						<div class="w-px bg-neutral-700"></div>
-						<div class="flex items-center gap-0.75">
+						<div role="radiogroup" aria-label="Mode" class="flex items-center gap-0.75">
 							<span class="pr-1 preset-5 text-neutral-400">Mode:</span>
 							{#each modeOptions as options (options.value)}
 								<SelectButton
@@ -464,9 +474,11 @@
 				{/if}
 			</div>
 			<p class="sr-only">{passage}</p>
-			<label
+			<div
 				bind:this={scrollEl}
 				onfocus={pinCaretToEnd}
+				role="region"
+				aria-label="Typing passage"
 				class={[
 					'grid min-h-0 flex-1 overscroll-contain',
 					startedAt === null && !finished ? 'overflow-y-hidden' : 'overflow-y-auto'
@@ -520,7 +532,7 @@
 						ondragstart={(e) => e.preventDefault()}
 						readonly={finished}></textarea>
 				</div>
-			</label>
+			</div>
 		</div>
 	{/if}
 </main>

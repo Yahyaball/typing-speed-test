@@ -82,6 +82,7 @@
 	let scrollEl: HTMLElement | undefined = $state();
 	let startEl: HTMLButtonElement | undefined = $state();
 	let announcement = $state<string>('');
+	let isFocused = $state(false);
 
 	const difficultyOptions: Option<Difficulty>[] = [
 		{ value: 'easy', label: 'Easy' },
@@ -493,6 +494,7 @@
 					</div>
 				{/if}
 				<div
+					onclick={() => inputEl?.focus()}
 					class={[
 						'col-start-1 row-start-1 cursor-text preset-1-regular-mobile whitespace-pre-wrap text-neutral-400 md:preset-1-regular',
 						startedAt ? '' : 'blur-md'
@@ -503,7 +505,7 @@
 							aria-hidden="true"
 							class:correct={item.status === 'correct'}
 							class:incorrect={item.status === 'incorrect'}
-							class:cursor={startedAt && i === typedChars.length}
+							class:cursor={startedAt && i === typedChars.length && isFocused}
 						>
 							{item.char}
 						</span>
@@ -530,6 +532,8 @@
 						ondrop={(e) => e.preventDefault()}
 						ondragover={(e) => e.preventDefault()}
 						ondragstart={(e) => e.preventDefault()}
+						onfocus={() => (isFocused = true)}
+						onblur={() => (isFocused = false)}
 						readonly={finished}></textarea>
 				</div>
 			</div>

@@ -1,162 +1,145 @@
-# Frontend Mentor - Typing Speed Test
+# Frontend Mentor - Typing Speed Test solution
 
-![Design preview for the Typing Speed Test coding challenge](./preview.jpg)
+![Svelte](https://img.shields.io/badge/svelte-%23f1413d.svg?style=for-the-badge&logo=svelte&logoColor=white)
+![SvelteKit](https://img.shields.io/badge/sveltekit-%23f1413d.svg?style=for-the-badge&logo=svelte&logoColor=white)
+![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)
+![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white)
+![Vite](https://img.shields.io/badge/vite-%23646CFF.svg?style=for-the-badge&logo=vite&logoColor=white)
+![ESLint](https://img.shields.io/badge/ESLint-%234B3263.svg?style=for-the-badge&logo=eslint&logoColor=white)
+![Frontend Mentor](https://img.shields.io/badge/Frontend_Mentor-%233F54A3.svg?style=for-the-badge&logo=frontendmentor&logoColor=white)
 
-## Welcome! 👋
+This is a solution to the [Typing Speed Test challenge on Frontend Mentor](https://www.frontendmentor.io/challenges/typing-speed-test). Frontend Mentor challenges help you improve your coding skills by building realistic projects.
 
-Thanks for checking out this front-end coding challenge.
+## Table of contents
 
-[Frontend Mentor](https://www.frontendmentor.io) challenges help you improve your coding skills by building realistic projects.
+- [Overview](#overview)
+  - [The challenge](#the-challenge)
+  - [Screenshots](#screenshots)
+  - [Links](#links)
+- [My process](#my-process)
+  - [Built with](#built-with)
+  - [What I learned](#what-i-learned)
+  - [Continued development](#continued-development)
+  - [Useful resources](#useful-resources)
+  - [AI Collaboration](#ai-collaboration)
+- [Author](#author)
 
-**To do this challenge, you need a good understanding of HTML, CSS and JavaScript.**
+## Overview
 
-## The challenge
+### The challenge
 
-Your challenge is to build out this typing speed test app and get it looking as close to the design as possible.
-
-You can use any tools you like to help you complete the challenge. So if you've got something you'd like to practice, feel free to give it a go.
-
-We store the passage data in a local `data.json` file. You can use that to randomly select passages of varying difficulty.
-
-Your users should be able to:
-
-#### Test Controls
+Users should be able to:
 
 - Start a test by clicking the start button or by clicking the passage and typing
 - Select a difficulty level (Easy, Medium, Hard) for passages of varying complexity
 - Switch between "Timed (60s)" mode and "Passage" mode (timer counts up, no limit)
 - Restart at any time to get a new random passage from the selected difficulty
-
-#### Typing Experience
-
 - See real-time WPM, accuracy, and time stats while typing
 - See visual feedback showing correct characters (green), errors (red/underlined), and cursor position
 - Correct mistakes with backspace (original errors still count against accuracy)
-
-#### Results & Progress
-
 - View results showing WPM, accuracy, and characters (correct/incorrect) after completing a test
 - See a "Baseline Established!" message on their first test, setting their personal best
 - See a "High Score Smashed!" celebration with confetti when beating their personal best
 - Have their personal best persist across sessions via localStorage
-
-#### UI & Responsiveness
-
 - View the optimal layout depending on their device's screen size
 - See hover and focus states for all interactive elements
 
-### Data Model
+### Screenshots
 
-A `data.json` file is provided with passages organized by difficulty. Each passage has the following structure:
+| Device  | Viewport | Screenshot                                       |
+| ------- | -------- | ------------------------------------------------ |
+| Mobile  | 375px    | ![Mobile screenshot](./screenshots/mobile.png)   |
+| Tablet  | 768px    | ![Tablet screenshot](./screenshots/tablet.png)   |
+| Desktop | 1440px   | ![Desktop screenshot](./screenshots/desktop.png) |
 
-```json
-{
-	"id": "easy-1",
-	"text": "The sun rose over the quiet town. Birds sang in the trees as people woke up and started their day."
-}
-```
+Add the screenshots above to `./screenshots/` before publishing.
 
-| Property | Type   | Description                                                               |
-| -------- | ------ | ------------------------------------------------------------------------- |
-| `id`     | string | Unique identifier for the passage (e.g., "easy-1", "medium-3", "hard-10") |
-| `text`   | string | The passage text the user will type                                       |
+### Links
 
-### Expected Behaviors
+- Solution URL: [GitHub repository](https://github.com/Yahyaball/typing-speed-test)
+- Live Site URL: [Add live site URL here](https://your-live-site-url.com)
 
-- **Starting the test**: The timer begins when the user starts typing or clicks the start button. Clicking directly on the passage text and typing also initiates the test
-- **Timed mode**: 60-second countdown. Test ends when timer reaches 0 or passage is completed
-- **Passage mode**: Timer counts up with no limit. Test ends when the full passage is typed
-- **Error handling**: Incorrect characters are highlighted in red with an underline. Backspace allows corrections, but errors still count against accuracy
-- **Results logic**:
-  - First completed test: "Baseline Established!" - sets initial personal best
-  - New personal best: "High Score Smashed!" with confetti animation
-  - Normal completion: "Test Complete!" with encouragement message
+## My process
 
-### Data Persistence
+### Built with
 
-The personal best score should persist across browser sessions using `localStorage`. When a user beats their high score, the new value should be saved and displayed on subsequent visits.
+- Semantic HTML5 markup
+- CSS custom properties via Tailwind CSS 4 `@theme`
+- Flexbox and CSS Grid
+- Mobile-first responsive design
+- [Svelte 5](https://svelte.dev/) - runes (`$state`, `$derived`, `$effect`, `$bindable`, `$props.id()`)
+- [SvelteKit 3](https://kit.svelte.dev/) - app framework
+- [TypeScript](https://www.typescriptlang.org/) - type safety
+- [Vite 8](https://vite.dev/) - build tool
+- [Tailwind CSS 4](https://tailwindcss.com/) - styling and design tokens
+- [@poppanator/sveltekit-svg](https://github.com/poppa/sveltekit-svg) - SVGs as components
+- [ESLint](https://eslint.org/) + [Prettier](https://prettier.io/) - linting and formatting
 
-### Want some support on the challenge?
+### What I learned
 
-[Join our community](https://www.frontendmentor.io/community) and ask questions in the **#help** channel.
+#### 1. Reusable accessible dropdowns without repeating radio markup
 
-## Where to find everything
+I built `SelectButton.svelte` as the trigger (`aria-expanded`, `aria-controls`, `aria-pressed`), `RadioOption.svelte` for a single native radio input wrapped in its `<label>` (so screen readers associate the text and the click target is large), and `Dropdown.svelte` as the wrapper that owns open/selected state and renders the panel. Both difficulty and timer mode reuse the same `Dropdown` component, so the radio markup is written once, not twice.
 
-Your task is to build out the project to the designs inside the `/design` folder. You will find both a mobile and a desktop version of the design.
+Native `<input type="radio">` sharing a `name` gives mutual exclusion and arrow-key navigation for free — no custom `role="listbox"` keyboard handling needed.
 
-The designs are in JPG static format. Using JPGs will mean that you'll need to use your best judgment for styles such as `font-size`, `padding` and `margin`.
+#### 2. Svelte 5 runes for derived and reactive state
 
-If you would like the Figma design file to gain experience using professional tools and build more accurate projects faster, you can [subscribe as a PRO member](https://www.frontendmentor.io/pro).
+- `$derived` computes `timeLeft` (counts down in timed mode, counts up in passage mode), `difficultyLabel`/`modeLabel` for the trigger button text, and WPM/accuracy from `typed` vs `targetChars`.
+- `$bindable()` on `Dropdown` lets `+page.svelte` bind to `difficulty` and `mode` while `Dropdown` owns the `open` state.
+- `$props.id()` generates unique ids for `aria-controls`, the fieldset `id`, and the radio group `name` so two dropdowns never collide.
 
-All the required assets for this project are in the `/assets` folder. The images are already exported for the correct screen size and optimized.
+#### 3. Accessibility audit
 
-We also include variable and static font files for the required fonts for this project. You can choose to either link to Google Fonts or use the local font files to host the fonts yourself. Note that we've removed the static font files for the font weights that aren't needed for this project.
+- `aria-expanded`/`aria-controls` pair the trigger with its panel; Escape closes the panel and returns focus to the trigger; clicking outside closes it.
+- Tablet segmented buttons use `role="radiogroup"` with `aria-label="Difficulty"` / `aria-label="Mode"` so screen readers know they're mutually exclusive.
+- A polite `aria-live` region announces results when the test finishes.
+- The typing area is a `role="region"` with `aria-label="Typing passage"` instead of an invalid `<label>` wrapping multiple controls.
+- Every `SelectButton` has a visible `focus-visible` shadow matching the design system.
 
-There is also a `style-guide.md` file containing the information you'll need, such as color palette and fonts.
+#### 4. Scrolling the cursor into view
 
-## Using AI coding assistants
+An `$effect` reads `typed` as a dependency so it runs after every keystroke. It finds the `.cursor` span, computes its position inside the scrolling passage container, and sets `scrollTop` so the current line stays at the top of the visible area — without scrolling the whole page.
 
-We've included two files to help you if you're using AI coding assistants (like Claude, GitHub Copilot, Cursor, etc.) while working on this challenge:
+#### 5. localStorage persistence
 
-- `AGENTS.md` - Contains detailed instructions for AI assistants on how to help you with this challenge. It's tailored to this challenge's difficulty level, so the AI will provide guidance appropriate to your learning stage—offering more support for beginner challenges and encouraging more independence on advanced ones.
-- `CLAUDE.md` - A pointer file that directs Claude-based tools to the AGENTS.md instructions.
+`onMount` loads the best score from `localStorage` (only in the browser, never during SSR), and an `$effect` writes it back whenever `bestScore` changes in `finishTest()`. A `previousDifficulty`/`previousMode` snapshot (`untrack`) guards the initial mount so switching difficulty mid-test resets stats without stealing focus from the dropdown.
 
-**How to use them:** You don't need to do anything! These files are automatically detected by most AI coding tools. The AI will read them and adjust its behavior to be a better learning partner—guiding you toward solutions rather than just giving you the answers.
+### Continued development
 
-**Note:** These files are designed to help you _learn_, not to do the work for you. The AI is instructed to ask questions, give hints, and explain concepts rather than writing complete solutions.
+- **Arrow-key navigation inside dropdowns** — native radios already handle arrow keys, but confirm Escape focus-return works in all browsers.
+- **Automated accessibility tests** — `vitest-axe` in CI so heading/ARIA regressions are caught without a manual screen-reader pass.
+- **Screenshot tests** — Playwright at 375/768/1440 would keep the responsive layout honest.
+- **Adapter choice** — `adapter-auto` locally; pin `adapter-vercel`, `adapter-netlify`, or `adapter-node` for the deploy target.
+- **DRY the trigger/label lookup** — a tiny `findSelectedLabel(options, value)` helper would remove the repeated `find` in `difficultyLabel`/`modeLabel`.
 
-## Building your project
+### Useful resources
 
-Feel free to use any workflow that you feel comfortable with. Below is a suggested process, but do not feel like you need to follow these steps:
+- [Svelte docs: runes](https://svelte.dev/docs/runes) - `$state`, `$derived`, `$effect`, `$bindable`, `$props.id()`.
+- [WAI-ARIA APG: Disclosure pattern](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/) - `aria-expanded`/`aria-controls` for trigger/panel pairs.
+- [MDN: HTML `<input type="radio">`](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/radio) - native mutual exclusion via shared `name`.
+- [MDN: `aria-live`](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-live) - `polite` vs `assertive` for dynamic announcements.
+- [Tailwind CSS 4: `@theme`](https://tailwindcss.com/docs/theme) - custom colors/presets without a config file.
+- [web.dev: Learn Accessibility](https://web.dev/learn/accessibility/introduction) - structured starting point beyond this project.
 
-1. Initialize your project as a public repository on [GitHub](https://github.com/). Creating a repo will make it easier to share your code with the community if you need help. If you're not sure how to do this, [have a read-through of this Try Git resource](https://try.github.io/).
-2. Configure your repository to publish your code to a web address. This will also be useful if you need some help during a challenge as you can share the URL for your project with your repo URL. There are a number of ways to do this, and we provide some recommendations below.
-3. Look through the designs to start planning out how you'll tackle the project. This step is crucial to help you think ahead for CSS classes to create reusable styles.
-4. Before adding any styles, structure your content with HTML. Writing your HTML first can help focus your attention on creating well-structured content.
-5. Write out the base styles for your project, including general content styles, such as `font-family` and `font-size`.
-6. Start adding styles to the top of the page and work down. Only move on to the next section once you're happy you've completed the area you're working on.
+### AI Collaboration
 
-## Deploying your project
+**Tool:** [opencode](https://opencode.ai) as a paired mentor.
 
-As mentioned above, there are many ways to host your project for free. Our recommended hosts are:
+**How I used it:**
 
-- [GitHub Pages](https://pages.github.com/)
-- [Vercel](https://vercel.com/)
-- [Netlify](https://www.netlify.com/)
+- **Concept coaching** — why `$derived` needs an expression not a function, when `untrack` silences a legitimate one-time snapshot, how `$effect` dependencies work in Svelte 5.
+- **Debugging loops** — SSR crash from `pickPassage()` reading `difficulty` before declaration (temporal dead zone) → moved the declaration above; dropdown not opening → `bind:open` missing on `Dropdown`.
+- **Audits** — full pass for bugs, accessibility, and file structure before deploy (focus steal after restart, invalid `<label>`, radiogroup roles, `aria-controls` pointing at a hidden element).
+- **Verification** — every change checkpointed with `bun run check`, `bun run lint`, `bun run build`.
 
-You can host your site using one of these solutions or any of our other trusted providers. [Read more about our recommended and trusted hosts](https://www.frontendmentor.io/guides/hosting-your-solution).
+**What worked:**
 
-## Create a custom `README.md`
+- **One instruction → one checkpoint.** Each fix landed with a clean check before the next.
+- **Learner does the typing.** Hints first ("what happens if…?"), code written by me — the sequences I wrote are the ones I can explain now.
 
-We strongly recommend overwriting this `README.md` with a custom one. We've provided a template inside the [`README-template.md`](./README-template.md) file in this starter code.
+**Rule of thumb I'd keep:** treat AI output as a _hypothesis_. `svelte-check`, `eslint`, a production build, and a real screen reader are the judges.
 
-The template provides a guide for what to add. A custom `README` will help you explain your project and reflect on your learnings. Please feel free to edit our template as much as you like.
+## Author
 
-Once you've added your information to the template, delete this file and rename the `README-template.md` file to `README.md`. That will make it show up as your repository's README file.
-
-## Submitting your solution
-
-Submit your solution on the platform for the rest of the community to see. Follow our ["Complete guide to submitting solutions"](https://www.frontendmentor.io/guides/how-to-submit-solutions) for tips on how to do this.
-
-Remember, if you're looking for feedback on your solution, be sure to ask questions when submitting it. The more specific and detailed you are with your questions, the higher the chance you'll get valuable feedback from the community.
-
-## Sharing your solution
-
-There are multiple places you can share your solution:
-
-1. Share your solution page in the **#finished-projects** channel of our [community](https://www.frontendmentor.io/community).
-2. Share on [X (formerly Twitter)](https://x.com/frontendmentor) and mention **@frontendmentor**, including the repo and live URLs in your post. We'd love to take a look at what you've built and help share it around.
-3. Share your solution on [LinkedIn](https://www.linkedin.com/company/frontend-mentor/).
-4. Blog about your experience building your project. Writing about your workflow, technical choices, and talking through your code is a brilliant way to reinforce what you've learned. Great platforms to write on are [dev.to](https://dev.to/), [Hashnode](https://hashnode.com/), and [CodeNewbie](https://community.codenewbie.org/).
-
-We provide templates to help you share your solution once you've submitted it on the platform. Please do edit them and include specific questions when you're looking for feedback.
-
-The more specific you are with your questions the more likely it is that another member of the community will give you feedback.
-
-## Got feedback for us?
-
-We love receiving feedback! We're always looking to improve our challenges and our platform. So if you have anything you'd like to mention, please email hi[at]frontendmentor[dot]io.
-
-This challenge is completely free. Please share it with anyone who will find it useful for practice.
-
-**Have fun building!** 🚀
+- Frontend Mentor - [@Yahyaball](https://www.frontendmentor.io/profile/Yahyaball)

@@ -52,12 +52,10 @@ Users should be able to:
 | Tablet  | 768px    | ![Tablet screenshot](./screenshots/tablet.png)   |
 | Desktop | 1440px   | ![Desktop screenshot](./screenshots/desktop.png) |
 
-Add the screenshots above to `./screenshots/` before publishing.
-
 ### Links
 
-- Solution URL: [GitHub repository](https://github.com/Yahyaball/typing-speed-test)
-- Live Site URL: [Add live site URL here](https://your-live-site-url.com)
+- Solution URL: https://github.com/Yahyaball/typing-speed-test/
+- Live Site URL: https://yahyaball.github.io/typing-speed-test/
 
 ## My process
 

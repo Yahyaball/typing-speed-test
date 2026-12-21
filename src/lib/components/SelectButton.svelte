@@ -8,9 +8,19 @@
 		dropdown?: boolean;
 		expanded?: boolean;
 		pressed?: boolean;
+		controls?: string;
+		onclick?: () => void;
 	}
 
-	let { children, dropdown, expanded, pressed, class: className }: Props = $props();
+	let {
+		children,
+		dropdown,
+		expanded,
+		pressed,
+		controls,
+		onclick,
+		class: className
+	}: Props = $props();
 </script>
 
 <button
@@ -20,8 +30,9 @@
 	]}
 	type="button"
 	aria-expanded={dropdown ? expanded : undefined}
-	aria-haspopup={dropdown ? 'listbox' : undefined}
+	aria-controls={controls}
 	aria-pressed={pressed}
+	{onclick}
 >
 	{#if children}
 		{@render children()}

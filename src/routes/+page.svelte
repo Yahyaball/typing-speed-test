@@ -8,10 +8,10 @@
 	import NewPB from '../lib/assets/images/icon-new-pb.svg?component';
 	import PatternStarOne from '../lib/assets/images/pattern-star-1.svg?component';
 	import PatternStarTwo from '../lib/assets/images/pattern-star-2.svg?component';
-	import PatternConfetti from '../lib/assets/images/pattern-confetti.svg?component';
 	import DownArrow from '../lib/assets/images/icon-down-arrow.svg?component';
 	import SelectButton from '#lib/components/SelectButton.svelte';
 	import Button from '#lib/components/Button.svelte';
+	import Dropdown from '#lib/components/Dropdown.svelte';
 
 	type Results = {
 		wpm: number;
@@ -22,12 +22,36 @@
 	};
 
 	type ResultKind = 'baseline' | 'smashed' | 'complete';
+	type Difficulty = 'easy' | 'medium' | 'hard';
+	type Mode = 'timed' | 'passage';
 
-	function pickPassage(): string {
-		return data.easy.length > 0 ? data.easy[Math.floor(Math.random() * data.easy.length)].text : '';
+	interface Option<T extends string> {
+		value: T;
+		label: string;
 	}
+
 	const DURATION = 60;
 
+	function pickPassage(): string {
+		if (difficulty === 'easy') {
+			return data.easy.length > 0
+				? data.easy[Math.floor(Math.random() * data.easy.length)].text
+				: '';
+		} else if (difficulty === 'medium') {
+			return data.medium.length > 0
+				? data.medium[Math.floor(Math.random() * data.medium.length)].text
+				: '';
+		} else {
+			return data.hard.length > 0
+				? data.hard[Math.floor(Math.random() * data.hard.length)].text
+				: '';
+		}
+	}
+
+	let difficulty = $state<Difficulty>('easy');
+	let difficultyOpen = $state(false);
+	let mode = $state<Mode>('timed');
+	let modeOpen = $state(false);
 	let resultKind = $state<ResultKind | null>(null);
 	let maxTyped = $state(0);
 	let mistaken = $state<boolean[]>([]);
@@ -39,6 +63,27 @@
 	let finished = $state(false);
 	let results = $state<Results | null>(null);
 	let bestScore = $state<number | null>(null);
+	let scrollEl: HTMLLabelElement | undefined = $state();
+
+	const difficultyOptions: Option<Difficulty>[] = [
+		{ value: 'easy', label: 'Easy' },
+		{ value: 'medium', label: 'Medium' },
+		{ value: 'hard', label: 'Hard' }
+	];
+
+	const modeOptions: Option<Mode>[] = [
+		{ value: 'timed', label: 'Timed (60s)' },
+		{ value: 'passage', label: 'Passage' }
+	];
+
+	const difficultyLabel = $derived(
+		difficultyOptions.find((option) => option.value === difficulty)?.label ??
+			difficultyOptions[0].label
+	);
+
+	const modeLabel = $derived(
+		modeOptions.find((option) => option.value === mode)?.label ?? modeOptions[0].label
+	);
 
 	const targetChars = $derived(Array.from(passage));
 	const typedChars = $derived(Array.from(typed));
@@ -53,7 +98,7 @@
 	const accuracy = $derived(maxTyped === 0 ? 100 : ((maxTyped - mistakeCount) / maxTyped) * 100);
 	const correctChars = $derived(displayChars.filter((c) => c.status === 'correct').length);
 	const wpm = $derived(elapsed > 0 ? correctChars / 5 / (elapsed / 60) : 0);
-	const timeLeft = $derived(Math.max(0, DURATION - elapsed));
+	const timeLeft = $derived(mode === 'timed' ? Math.max(0, DURATION - elapsed) : elapsed);
 
 	const blockedKeys = [
 		'ArrowUp',
@@ -126,7 +171,7 @@
 		pinCaretToEnd();
 	}
 
-	async function restart() {
+	function resetTest() {
 		passage = pickPassage();
 		typed = '';
 		maxTyped = 0;
@@ -136,6 +181,10 @@
 		finished = false;
 		results = null;
 		resultKind = null;
+	}
+
+	async function restart() {
+		resetTest();
 		await tick();
 		inputEl?.focus();
 		pinCaretToEnd();
@@ -161,12 +210,45 @@
 		const id = setInterval(() => {
 			if (finished) return;
 			elapsed = Math.floor((Date.now() - start) / 1000);
-			if (elapsed >= DURATION) finishTest();
+			if (mode === 'timed' && elapsed >= DURATION) finishTest();
 		}, 250);
 		return () => clearInterval(id);
 	});
 
-    //TODO: Build difficulty and timer settings
+	let previousDifficulty: Difficulty = difficulty;
+	let previousMode: Mode = mode;
+	$effect(() => {
+		if (difficulty === previousDifficulty) return;
+		previousDifficulty = difficulty;
+		resetTest();
+	});
+	$effect(() => {
+		if (mode === previousMode) return;
+		previousMode = mode;
+		resetTest();
+	});
+
+	function formatTime(totalSeconds: number) {
+		const minutes = Math.floor(totalSeconds / 60);
+		const seconds = Math.floor(totalSeconds % 60);
+
+		const paddedSeconds = String(seconds).padStart(2, '0');
+
+		return `${minutes}:${paddedSeconds}`;
+	}
+
+	$effect(() => {
+		void typed;
+		if (!scrollEl || !startedAt) return;
+		const cursorEl = scrollEl.querySelector('.cursor');
+		if (!cursorEl) return;
+		const cursorTop =
+			cursorEl.getBoundingClientRect().top -
+			scrollEl.getBoundingClientRect().top +
+			scrollEl.scrollTop;
+		scrollEl.scrollTop = Math.max(0, cursorTop - 16);
+		cursorEl?.scrollIntoView({ block: 'nearest' });
+	});
 </script>
 
 <header class="flex items-center justify-between">
@@ -181,9 +263,14 @@
 		</div>
 	{/if}
 </header>
-<main class="flex min-h-0 flex-1 flex-col">
+<main class="flex min-h-0 flex-1 flex-col overflow-x-auto">
 	{#if finished && results}
-		<div class={["relative flex flex-1 flex-col items-center gap-3 pt-2 text-center bg-no-repeat bg-size-[175%_auto] bg-bottom", resultKind === 'smashed' ? 'bg-[url(../lib/assets/images/pattern-confetti.svg)]' : '']}>
+		<div
+			class={[
+				'relative flex flex-1 flex-col items-center gap-3 bg-size-[auto_clamp(10.5rem,4rem+27.735vw,17.313rem)] bg-bottom bg-no-repeat pt-2 text-center',
+				resultKind === 'smashed' ? 'bg-[url(../lib/assets/images/pattern-confetti.svg)]' : ''
+			]}
+		>
 			{#if resultKind === 'smashed'}
 				<NewPB aria-hidden="true" />
 			{:else}
@@ -242,17 +329,12 @@
 				</div>
 			</div>
 			<Button intent="secondary" class="flex items-center gap-1.25" onclick={restart}>
-				{resultKind === 'complete' ? 'Go Again' : 'Beat This Score'} <Restart aria-hidden="true" />
+				{resultKind === 'complete' ? 'Go Again' : 'Beat This Score'}
+				<Restart aria-hidden="true" />
 			</Button>
-			<!-- <span>{results.wpm} WPM</span>
-			<span>{results.accuracy}% accuracy</span>
-			<span>{results.correct} correct</span>
-			<span>{results.incorrect} incorrect</span>
-			<span>{results.time}s</span> -->
-			<!-- <button type="button" onclick={restart}>Restart</button> -->
 		</div>
 	{:else}
-		<div class="flex flex-1 flex-col gap-4">
+		<div class="flex min-h-0 flex-1 flex-col gap-4">
 			<div class="flex flex-col gap-2.5 pb-2 shadow-[inset_0_-1px_0_0_var(--color-neutral-700)]">
 				<div class="flex gap-2.5">
 					<span class="flex flex-1 flex-col items-center gap-1 preset-3-mobile text-neutral-400">
@@ -269,32 +351,64 @@
 					<div class="w-px bg-neutral-700"></div>
 					<span class="flex flex-1 flex-col items-center gap-1 preset-3-mobile text-neutral-400">
 						Time: <span class={['preset-2', startedAt ? 'text-yellow-400' : 'text-neutral-0']}>
-							0:{timeLeft}
+							{formatTime(timeLeft)}
 						</span>
 					</span>
 				</div>
 				<div class="flex justify-between gap-1.25">
-					<SelectButton
-						dropdown
-						expanded={false}
-						class="flex w-full items-center justify-center gap-1.25"
-					>
-						Easy <DownArrow aria-hidden="true" />
-					</SelectButton>
-					<SelectButton
-						dropdown
-						expanded={false}
-						class="flex w-full items-center justify-center gap-1.25"
-					>
-						Timed (60s)<DownArrow aria-hidden="true" />
-					</SelectButton>
+					<div class="relative flex-1">
+						<SelectButton
+							dropdown
+							expanded={difficultyOpen}
+							controls="difficulty-panel"
+							onclick={() => (difficultyOpen = !difficultyOpen)}
+							class="flex w-full items-center justify-center gap-1.25"
+						>
+							{difficultyLabel}
+							<DownArrow aria-hidden="true" />
+						</SelectButton>
+						<Dropdown
+							id="difficulty-panel"
+							bind:open={difficultyOpen}
+							legend="Difficulty"
+							options={difficultyOptions}
+							bind:value={difficulty}
+							class="absolute z-50 mt-1 w-full"
+						/>
+					</div>
+					<div class="flex-1">
+						<SelectButton
+							dropdown
+							expanded={modeOpen}
+							controls="mode-panel"
+							onclick={() => (modeOpen = !modeOpen)}
+							class="flex w-full items-center justify-center gap-1.25"
+						>
+							{modeLabel}<DownArrow aria-hidden="true" />
+						</SelectButton>
+						<Dropdown
+							id="mode-panel"
+							bind:open={modeOpen}
+							legend="Mode"
+							options={modeOptions}
+							bind:value={mode}
+							class="absolute z-50 mt-1 w-full"
+						/>
+					</div>
 				</div>
 			</div>
 			<p class="sr-only">{passage}</p>
-			<label onfocus={pinCaretToEnd} class="relative flex-1">
+			<label
+				bind:this={scrollEl}
+				onfocus={pinCaretToEnd}
+				class={[
+					'grid min-h-0 flex-1 overscroll-contain',
+					startedAt === null && !finished ? 'overflow-y-hidden' : 'overflow-y-auto'
+				]}
+			>
 				{#if startedAt === null && !finished}
 					<div
-						class="absolute z-10 flex h-full w-full flex-col items-center justify-center gap-2.5"
+						class="sticky top-1/2 z-10 col-start-1 row-start-1 flex -translate-y-1/2 flex-col items-center justify-center gap-2.5 self-start text-center"
 					>
 						<Button onclick={start} intent="primary">Start Typing Test</Button>
 						<span class="preset-3-semibold">Or click the text and start typing</span>
@@ -302,7 +416,7 @@
 				{/if}
 				<div
 					class={[
-						'preset-1-regular-mobile whitespace-pre-wrap text-neutral-400 cursor-text',
+						'col-start-1 row-start-1 cursor-text preset-1-regular-mobile whitespace-pre-wrap text-neutral-400',
 						startedAt ? '' : 'blur-md'
 					]}
 				>
@@ -317,7 +431,7 @@
 						</span>
 					{/each}
 					<textarea
-						class="sr-only"
+						class="sr-only fixed top-0 left-0"
 						bind:this={inputEl}
 						rows="2"
 						autocomplete="off"
@@ -348,7 +462,7 @@
 <style>
 	@reference "./layout.css";
 	:global(body) {
-		@apply flex min-h-dvh flex-col gap-4 bg-neutral-900 px-2 pt-2 pb-4 text-neutral-0;
+		@apply m-0 flex h-dvh flex-col gap-4 overflow-hidden bg-neutral-900 px-2 pt-2 pb-4 text-neutral-0;
 	}
 
 	.correct {

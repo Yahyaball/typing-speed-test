@@ -64,6 +64,7 @@
 	let results = $state<Results | null>(null);
 	let bestScore = $state<number | null>(null);
 	let scrollEl: HTMLLabelElement | undefined = $state();
+	let startEl: HTMLButtonElement | undefined = $state();
 
 	const difficultyOptions: Option<Difficulty>[] = [
 		{ value: 'easy', label: 'Easy' },
@@ -181,6 +182,12 @@
 		finished = false;
 		results = null;
 		resultKind = null;
+	}
+
+	async function resetAndFocusStart() {
+		resetTest();
+		await tick();
+		startEl?.focus();
 	}
 
 	async function restart() {
@@ -328,7 +335,7 @@
 					</span>
 				</div>
 			</div>
-			<Button intent="secondary" class="flex items-center gap-1.25" onclick={restart}>
+			<Button intent="secondary" class="flex items-center gap-1.25" onclick={resetAndFocusStart}>
 				{resultKind === 'complete' ? 'Go Again' : 'Beat This Score'}
 				<Restart aria-hidden="true" />
 			</Button>
@@ -376,7 +383,7 @@
 							class="absolute z-50 mt-1 w-full"
 						/>
 					</div>
-					<div class="flex-1">
+					<div class="relative flex-1">
 						<SelectButton
 							dropdown
 							expanded={modeOpen}
@@ -410,7 +417,7 @@
 					<div
 						class="sticky top-1/2 z-10 col-start-1 row-start-1 flex -translate-y-1/2 flex-col items-center justify-center gap-2.5 self-start text-center"
 					>
-						<Button onclick={start} intent="primary">Start Typing Test</Button>
+						<Button bind:ref={startEl} onclick={start} intent="primary">Start Typing Test</Button>
 						<span class="preset-3-semibold">Or click the text and start typing</span>
 					</div>
 				{/if}
@@ -458,6 +465,13 @@
 		</div>
 	{/if}
 </main>
+{#if startedAt !== null && !finished}
+	<footer class="flex w-full justify-center border-t border-neutral-700 pt-3">
+		<Button intent="tertiary" class="flex items-center gap-1.25" onclick={resetAndFocusStart}>
+			Restart Test <Restart aria-hidden="true" />
+		</Button>
+	</footer>
+{/if}
 
 <style>
 	@reference "./layout.css";

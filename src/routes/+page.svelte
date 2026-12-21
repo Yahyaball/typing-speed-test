@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import data from '../lib/data/data.json';
 	import LogoSmall from '../lib/assets/images/logo-small.svg?component';
 	import LogoLarge from '../lib/assets/images/logo-large.svg?component';
@@ -33,6 +33,20 @@
 	}
 
 	const DURATION = 60;
+	const BEST_SCORE_KEY = 'typing-speed-test-best-score';
+
+	onMount(() => {
+		const stored = localStorage.getItem(BEST_SCORE_KEY);
+		if (stored !== null) {
+			const parsed = Number(stored);
+			if (Number.isFinite(parsed)) bestScore = parsed;
+		}
+	});
+
+	$effect(() => {
+		if (bestScore === null) return;
+		localStorage.setItem(BEST_SCORE_KEY, String(bestScore));
+	});
 
 	function pickPassage(): string {
 		if (difficulty === 'easy') {
@@ -224,8 +238,8 @@
 		return () => clearInterval(id);
 	});
 
-	let previousDifficulty: Difficulty = difficulty;
-	let previousMode: Mode = mode;
+	let previousDifficulty: Difficulty = untrack(() => difficulty);
+	let previousMode: Mode = untrack(() => mode);
 	$effect(() => {
 		if (difficulty === previousDifficulty) return;
 		previousDifficulty = difficulty;

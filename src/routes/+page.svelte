@@ -2,6 +2,7 @@
 	import { tick } from 'svelte';
 	import data from '../lib/data/data.json';
 	import LogoSmall from '../lib/assets/images/logo-small.svg?component';
+	import LogoLarge from '../lib/assets/images/logo-large.svg?component';
 	import PersonalBest from '../lib/assets/images/icon-personal-best.svg?component';
 	import Restart from '../lib/assets/images/icon-restart.svg?component';
 	import Completed from '../lib/assets/images/icon-completed.svg?component';
@@ -12,6 +13,7 @@
 	import SelectButton from '#lib/components/SelectButton.svelte';
 	import Button from '#lib/components/Button.svelte';
 	import Dropdown from '#lib/components/Dropdown.svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 
 	type Results = {
 		wpm: number;
@@ -256,16 +258,23 @@
 		scrollEl.scrollTop = Math.max(0, cursorTop - 16);
 		cursorEl?.scrollIntoView({ block: 'nearest' });
 	});
+
+	const isTablet = new MediaQuery('min-width: 48rem');
 </script>
 
 <header class="flex items-center justify-between">
 	<h1 class="sr-only">Typing Speed Test, Type as fast as you can in 60 seconds</h1>
-	<LogoSmall aria-hidden="true" />
+	{#if isTablet.current}
+		<LogoLarge aria-hidden="true" />
+	{:else}
+		<LogoSmall aria-hidden="true" />
+	{/if}
 	{#if bestScore}
 		<div class="flex items-center gap-1.25">
 			<PersonalBest aria-hidden="true" />
-			<p class="preset-3-mobile text-neutral-400">
-				Best: <em class="text-neutral-0 not-italic">{bestScore} WPM</em>
+			<p class="preset-3-mobile text-neutral-400 md:preset-4">
+				{isTablet.current ? 'Personal best' : 'Best'}:
+				<em class="text-neutral-0 not-italic">{bestScore} WPM</em>
 			</p>
 		</div>
 	{/if}
@@ -274,7 +283,7 @@
 	{#if finished && results}
 		<div
 			class={[
-				'relative flex flex-1 flex-col items-center gap-3 bg-size-[auto_clamp(10.5rem,4rem+27.735vw,17.313rem)] bg-bottom bg-no-repeat pt-2 text-center',
+				'relative flex flex-1 flex-col items-center gap-[clamp(1.5rem,1.023rem+2.036vw,2rem)] bg-size-[auto_clamp(10.5rem,4rem+27.735vw,17.313rem)] bg-bottom bg-no-repeat pt-[clamp(1rem,0.523rem+2.036vw,1.5rem)] text-center md:mt-2.5',
 				resultKind === 'smashed' ? 'bg-[url(../lib/assets/images/pattern-confetti.svg)]' : ''
 			]}
 		>
@@ -285,18 +294,18 @@
 				<PatternStarTwo aria-hidden="true" class="absolute top-[44.5px] left-0.25 -z-10" />
 				<Completed
 					aria-hidden="true"
-					class="rounded-full shadow-[0_0_0_7.5px_rgba(77,214,123,0.20),0_0_0_15px_rgba(77,214,123,0.10)]"
+					class="rounded-full shadow-[0_0_0_7.5px_rgba(77,214,123,0.20),0_0_0_15px_rgba(77,214,123,0.10)] md:shadow-[0_0_0_1rem_rgba(77,214,123,0.20),0_0_0_2rem_rgba(77,214,123,0.10)]"
 				/>
 			{/if}
-			<div class="flex flex-col gap-1.25 pt-2">
-				<h2 class="preset-1-mobile">
+			<div class="flex flex-col gap-1.25 pt-[clamp(1rem,0.523rem+2.036vw,1.5rem)]">
+				<h2 class="preset-1-mobile md:preset-1">
 					{resultKind === 'baseline'
 						? 'Baseline Established!'
 						: resultKind === 'smashed'
 							? 'High Score Smashed!'
 							: 'Test Complete!'}
 				</h2>
-				<p class="preset-5 text-neutral-400">
+				<p class="preset-5 text-neutral-400 md:preset-3">
 					{resultKind === 'baseline'
 						? "You've set the bar. Now the real challenge begins—time to beat it."
 						: resultKind === 'smashed'
@@ -304,15 +313,15 @@
 							: 'Solid run. Keep pushing to beat your high score.'}
 				</p>
 			</div>
-			<div class="flex w-full flex-col gap-2 pb-2">
+			<div class="flex w-full flex-col gap-2 pb-2 md:flex-row md:pt-2.5 md:pb-4 lg:w-auto">
 				<div
-					class="flex flex-col gap-1.5 rounded-lg px-3 py-2 text-start ring-1 ring-neutral-700 ring-inset"
+					class="flex flex-col gap-1.5 rounded-lg px-3 py-2 text-start ring-1 ring-neutral-700 ring-inset md:flex-1 lg:min-w-20 lg:flex-initial"
 				>
 					<span class="preset-3 text-neutral-400">WPM:</span>
 					<span class="preset-2 text-neutral-0">{results.wpm}</span>
 				</div>
 				<div
-					class="flex flex-col gap-1.5 rounded-lg px-3 py-2 text-start ring-1 ring-neutral-700 ring-inset"
+					class="flex flex-col gap-1.5 rounded-lg px-3 py-2 text-start ring-1 ring-neutral-700 ring-inset md:flex-1 lg:min-w-20 lg:flex-initial"
 				>
 					<span class="preset-3 text-neutral-400">Accuracy:</span>
 					<span class={['preset-2', results.accuracy < 100 ? 'text-red-500' : 'text-neutral-0']}>
@@ -320,7 +329,7 @@
 					</span>
 				</div>
 				<div
-					class="flex flex-col gap-1.5 rounded-lg px-3 py-2 text-start ring-1 ring-neutral-700 ring-inset"
+					class="flex flex-col gap-1.5 rounded-lg px-3 py-2 text-start ring-1 ring-neutral-700 ring-inset md:flex-1 lg:min-w-20 lg:flex-initial"
 				>
 					<span class="preset-3 text-neutral-400">Characters:</span>
 					<span class="sr-only">{results.correct} correct, {results.incorrect} incorrect</span>
@@ -342,13 +351,19 @@
 		</div>
 	{:else}
 		<div class="flex min-h-0 flex-1 flex-col gap-4">
-			<div class="flex flex-col gap-2.5 pb-2 shadow-[inset_0_-1px_0_0_var(--color-neutral-700)]">
-				<div class="flex gap-2.5">
-					<span class="flex flex-1 flex-col items-center gap-1 preset-3-mobile text-neutral-400">
+			<div
+				class="flex flex-col gap-[clamp(1rem,0.761rem+1.018vw,1.25rem)] pb-2 shadow-[inset_0_-1px_0_0_var(--color-neutral-700)] lg:flex-row lg:justify-between"
+			>
+				<div class="flex gap-2.5 md:gap-3">
+					<span
+						class="flex flex-1 flex-col items-center gap-1 preset-3-mobile text-neutral-400 md:flex-initial md:flex-row md:preset-3"
+					>
 						WPM: <span class="preset-2 text-neutral-0">{Math.round(wpm)}</span>
 					</span>
 					<div class="w-px bg-neutral-700"></div>
-					<span class="flex flex-1 flex-col items-center gap-1 preset-3-mobile text-neutral-400">
+					<span
+						class="flex flex-1 flex-col items-center gap-1 preset-3-mobile text-neutral-400 md:flex-initial md:flex-row md:preset-3"
+					>
 						Accuracy: <span
 							class={['preset-2', accuracy < 100 ? 'text-red-500' : 'text-neutral-0']}
 						>
@@ -356,53 +371,83 @@
 						</span>
 					</span>
 					<div class="w-px bg-neutral-700"></div>
-					<span class="flex flex-1 flex-col items-center gap-1 preset-3-mobile text-neutral-400">
+					<span
+						class="flex flex-1 flex-col items-center gap-1 preset-3-mobile text-neutral-400 md:flex-initial md:flex-row md:preset-3"
+					>
 						Time: <span class={['preset-2', startedAt ? 'text-yellow-400' : 'text-neutral-0']}>
 							{formatTime(timeLeft)}
 						</span>
 					</span>
 				</div>
-				<div class="flex justify-between gap-1.25">
-					<div class="relative flex-1">
-						<SelectButton
-							dropdown
-							expanded={difficultyOpen}
-							controls="difficulty-panel"
-							onclick={() => (difficultyOpen = !difficultyOpen)}
-							class="flex w-full items-center justify-center gap-1.25"
-						>
-							{difficultyLabel}
-							<DownArrow aria-hidden="true" />
-						</SelectButton>
-						<Dropdown
-							id="difficulty-panel"
-							bind:open={difficultyOpen}
-							legend="Difficulty"
-							options={difficultyOptions}
-							bind:value={difficulty}
-							class="absolute z-50 mt-1 w-full"
-						/>
+				{#if isTablet.current}
+					<div class="flex gap-2">
+						<div class="flex items-center gap-0.75">
+							<span class="pr-1 preset-5 text-neutral-400">Difficulty:</span>
+							{#each difficultyOptions as options (options.value)}
+								<SelectButton
+									pressed={options.value === difficulty}
+									onclick={() => (difficulty = options.value)}
+								>
+									{options.label}
+								</SelectButton>
+							{/each}
+						</div>
+						<div class="w-px bg-neutral-700"></div>
+						<div class="flex items-center gap-0.75">
+							<span class="pr-1 preset-5 text-neutral-400">Mode:</span>
+							{#each modeOptions as options (options.value)}
+								<SelectButton
+									pressed={options.value === mode}
+									onclick={() => (mode = options.value)}
+								>
+									{options.label}
+								</SelectButton>
+							{/each}
+						</div>
 					</div>
-					<div class="relative flex-1">
-						<SelectButton
-							dropdown
-							expanded={modeOpen}
-							controls="mode-panel"
-							onclick={() => (modeOpen = !modeOpen)}
-							class="flex w-full items-center justify-center gap-1.25"
-						>
-							{modeLabel}<DownArrow aria-hidden="true" />
-						</SelectButton>
-						<Dropdown
-							id="mode-panel"
-							bind:open={modeOpen}
-							legend="Mode"
-							options={modeOptions}
-							bind:value={mode}
-							class="absolute z-50 mt-1 w-full"
-						/>
+				{:else}
+					<div class="flex justify-between gap-1.25">
+						<div class="relative flex-1">
+							<SelectButton
+								dropdown
+								expanded={difficultyOpen}
+								controls="difficulty-panel"
+								onclick={() => (difficultyOpen = !difficultyOpen)}
+								class="flex w-full items-center justify-center gap-1.25"
+							>
+								{difficultyLabel}
+								<DownArrow aria-hidden="true" />
+							</SelectButton>
+							<Dropdown
+								id="difficulty-panel"
+								bind:open={difficultyOpen}
+								legend="Difficulty"
+								options={difficultyOptions}
+								bind:value={difficulty}
+								class="absolute z-50 mt-1 w-full"
+							/>
+						</div>
+						<div class="relative flex-1">
+							<SelectButton
+								dropdown
+								expanded={modeOpen}
+								controls="mode-panel"
+								onclick={() => (modeOpen = !modeOpen)}
+								class="flex w-full items-center justify-center gap-1.25"
+							>
+								{modeLabel}<DownArrow aria-hidden="true" />
+							</SelectButton>
+							<Dropdown
+								id="mode-panel"
+								bind:open={modeOpen}
+								legend="Mode"
+								options={modeOptions}
+								bind:value={mode}
+								class="absolute z-50 mt-1 w-full"
+							/>
+						</div>
 					</div>
-				</div>
+				{/if}
 			</div>
 			<p class="sr-only">{passage}</p>
 			<label
@@ -423,7 +468,7 @@
 				{/if}
 				<div
 					class={[
-						'col-start-1 row-start-1 cursor-text preset-1-regular-mobile whitespace-pre-wrap text-neutral-400',
+						'col-start-1 row-start-1 cursor-text preset-1-regular-mobile whitespace-pre-wrap text-neutral-400 md:preset-1-regular',
 						startedAt ? '' : 'blur-md'
 					]}
 				>
@@ -476,7 +521,7 @@
 <style>
 	@reference "./layout.css";
 	:global(body) {
-		@apply m-0 flex h-dvh flex-col gap-4 overflow-hidden bg-neutral-900 px-2 pt-2 pb-4 text-neutral-0;
+		@apply m-0 mx-auto flex h-dvh max-w-152 flex-col gap-[clamp(2rem,1.523rem+2.036vw,2.5rem)] overflow-hidden bg-neutral-900 px-[clamp(1rem,0.046rem+4.071vw,2rem)] pt-[clamp(1rem,0.046rem+4.071vw,2rem)] pb-[clamp(1.625rem,-0.641rem+9.669vw,4rem)] text-neutral-0 lg:w-[calc(100%-4rem)] lg:gap-8 lg:px-0;
 	}
 
 	.correct {

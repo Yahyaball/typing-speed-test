@@ -6,6 +6,7 @@
 </script>
 
 <svelte:head>
+	<title>Typing Speed Test - Type as fast as you can in 60 seconds</title>
 </svelte:head>
 
 {@render children()}
